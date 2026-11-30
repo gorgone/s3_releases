@@ -32,6 +32,7 @@ txt_existing='exists'
 txt_profiles='profiles'
 txt_not_found='not found'
 txt_n_installed='is not installed'
+txt_no_download='is not available via download'
 txt_back_main="back to main menu"
 txt_too_old='(too old or not supported)'
 txt_selected='selected'
@@ -43,12 +44,16 @@ txt_repo="Repository"
 txt_branch="Branch"
 txt_proto="Protocol"
 txt_ssh_profiles="SSH $txt_profiles"
+txt_wc="working copy"
+txt_wc_deviation="$txt_wc url deviation"
 
 # menu txt
 txt_start_menu='Main menu'
 txt_remove_menu='Remove toolchain'
 txt_add_menu='Add toolchain'
-txt_main_revision="\n the local $(REPO) revision is : r"
+txt_search='Search'
+txt_search_machine='Search by machine name (substring):'
+txt_main_revision="\n the local ${REPO^^} revision is : r"
 
 # help txt
 txt_help1="begin with"
@@ -56,8 +61,8 @@ txt_help2="commandline Parameters are"
 txt_help3="[ENTER] to continue..."
 
 # firstmenu ################################################
-txt_firstmenu_continue="continue with local $(REPO)"
-   txt_firstmenu_chose="load a different $(REPO) (7000+)"
+txt_firstmenu_continue="continue with local ${REPO^^}"
+   txt_firstmenu_chose="load a different ${REPO^^} Revision"
    txt_firstmenu_cedit="start configuration editor"
    txt_firstmenu_tcupdate="start toolchain updater"
     txt_firstmenu_lang="manual system language selection"
@@ -67,8 +72,9 @@ txt_firstmenu_continue="continue with local $(REPO)"
      txt_config_menu="configuration menu"
       txt_back_build="back to build menu"
 txt_module_configure="select oscam modules "
-     txt_oscam_extra="select oscam extras USB/PCSC"
-     txt_build_extra="select build extras compress/patch"
+     txt_oscam_extra="select oscam libraries/features"
+     txt_build_extra="select build extras patch/static"
+     txt_stapi="select STAPI variant"
       txt_build_load="load last configuration"
       txt_build_save="save configuration"
      txt_build_reset="reset configuration"
@@ -101,10 +107,10 @@ txt_menu_back="back to toolchain menu"
 
 # _dialog_checkout
 txt_verify_syscheck='check system                :'
-     txt_verify_svn='check existing '$(REPO)'          :'
-     txt_update_svn="$txt_update $(REPO)            :"
-    txt_prepare_svn="prepare $(REPO) checkout     :"
-         txt_latest="latest $(REPO)"
+	 txt_verify_svn="check existing ${REPO^^}          :"
+     txt_update_svn="$txt_update ${REPO^^}            :"
+    txt_prepare_svn="prepare ${REPO^^} checkout     :"
+         txt_latest="latest ${REPO^^}"
 
 # _load_profile ###########################################
   txt_select_profile_title="available profiles"
@@ -119,10 +125,12 @@ txt_upload_cam2="ssh profile found"
 # _plugin_update_toolchain #############################################
 txt_s3tup_menu_command_label_exit="Exit"
 txt_s3tup_menu_command_label_back="Back"
-txt_s3tup_menu_command_label_create="Create"
+txt_s3tup_menu_command_label_create="Add"
 txt_s3tup_menu_command_label_update="Update"
 txt_s3tup_menu_command_label_backup="Backup"
-txt_s3tup_menu_command_label_start="Start"
+txt_s3tup_menu_command_label_start="Build"
+txt_s3tup_menu_command_label_download="Download"
+txt_s3tup_menu_command_label_repair="Repair"
 txt_s3tup_menu_command_label_info="Info"
 txt_s3tup_menu_command_label_setup="Setup"
 txt_s3tup_menu_command_label_edit="Edit"
@@ -133,7 +141,7 @@ txt_s3tup_msg_update_hint="is being updated..."
 txt_s3tup_msg_update_restart="Restarting"
 txt_s3tup_msg_update_current="is up to date"
 txt_s3tup_msg_update_s3update_required="Please update your simplebuild3 installation first!"
-txt_s3tup_msg_update_directory_unversioned="Update not possible because the installation directory is not SVN or GIT versioned!"
+txt_s3tup_msg_update_directory_unversioned="Update not possible because the installation directory is not ${REPO^^} or ${REPO^^} versioned!"
 txt_s3tup_msg_update_pending="update pending"
 txt_s3tup_msg_update_not_required="no update required"
 txt_s3tup_msg_update_finished="Update completed to version:"
@@ -175,6 +183,7 @@ txt_s3tup_msg_extract_file_unreadable="file is unreadable:"
 txt_s3tup_msg_extract_extension_unknown="unrecognized file extension:"
 txt_s3tup_msg_gtp_missing="missing description"
 txt_s3tup_msg_gtp_info="run \Zr<${txt_s3tup_menu_command_label_setup}>\ZR to show details"
+txt_s3tup_msg_gtp_info_oesdk="run \Zr<${txt_s3tup_menu_command_label_download}>\ZR or \Zr<${txt_s3tup_menu_command_label_start}>\ZR to show details"
 txt_s3tup_msg_paktc="Press any key to continue"
 txt_s3tup_msg_check_toolchain_empty="Parameter${w_l} ${txt_tc} not set!"
 txt_s3tup_msg_check_toolchain_not_supported="${txt_tc} ${txt_lib,,} update not supported!"
@@ -204,6 +213,8 @@ txt_s3tup_msg_table_header_libsversion_col_downgrade="${txt_s3tup_msg_table_head
 txt_s3tup_menu_toolchain_title="${txt_tc} Menu"
 txt_s3tup_menu_toolchain_text1="Select one of the"
 txt_s3tup_menu_toolchain_text2="installed cross ${txt_tc,,}s that you want to update:"
+txt_s3tup_menu_toolchain_notsupported="${txt_tc} may not be supported by this build system ($(uname -m)) due to architecture mismatch!"
+txt_s3tup_menu_toolchain_arch="$txt_tc host arch:"
 txt_s3tup_menu_toolchain_notfound="no ${txt_tc,,}s found"
 txt_s3tup_menu_toolchain_folder="$txt_tc folder:"
 txt_s3tup_menu_toolchain_config="config file:"
@@ -219,7 +230,7 @@ txt_s3tup_menu_template_title="Cross ${txt_tc} ${txt_tpl} Menu"
 txt_s3tup_menu_template_text1="Select one of the"
 txt_s3tup_menu_template_text2="${txt_tpl,,}s to create the cross ${txt_tc,,} you want:"
 txt_s3tup_menu_template_text3="NOTE:"
-txt_s3tup_menu_template_text4="If you create a cross ${txt_tc,,} from a ${txt_tpl,,} with a red colored description, an existing one with the same name will be replaced without asking!"
+txt_s3tup_menu_template_text4="If you download/create a cross ${txt_tc,,} from a ${txt_tpl,,} with a red colored description, an existing one with the same name will be replaced without asking!"
 txt_s3tup_menu_template_text5="Dark red colored descriptions indicates that the version of the ${txt_tpl,,} is higher than the existing ${txt_tc,,}. An update could make sense."
 txt_s3tup_menu_template_notfound="no ${txt_tpl,,}s found"
 
@@ -232,7 +243,7 @@ txt_s3tup_menu_info_library="Configuration:"
 txt_s3tup_menu_info_build="command list:"
 
 txt_s3tup_menu_edit_title="Save Cross ${txt_tc} ${txt_tpl}"
-txt_s3tup_menu_edit_text="Would you like to \ZrSAVE\ZR this ${txt_tc,,} ${txt_tpl,,} \Zrnow\ZR?"
+txt_s3tup_menu_edit_text="Reloading Cross Toolchain Template Menu..."
 
 txt_s3tup_menu_backup_title="$txt_s3tup_menu_command_label_backup"
 txt_s3tup_menu_build_library_title="Build"

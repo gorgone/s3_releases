@@ -1,90 +1,79 @@
 #!/bin/bash
 
 update_me(){
-	clear;s3logo;
-	local_revision=0;
-	online_revision=0;
-	source "$configdir/urls";
-	s3local="$dldir/s3_github";
-	echo -en "  s3_git CHECK:\n  -------------\n";
-	if [ -d "$workdir/.git" -a ! -d "$workdir/.svn" ]; then
-		pushd $workdir >/dev/null
-		local_revision=$(git rev-list --count HEAD 2>/dev/null);
-		popd >/dev/null
-	elif [ -d "$s3local/.svn" ]; then
-		local_revision=$(gitrevision $s3local);
-	fi
-	online_revision=$(gitrevision $s3url)
-	if [ ! $local_revision == $online_revision ]; then
-		printf "  update s3_git to\n  Local Revision: $online_revision\n"
-		if [ -d "$workdir/.git" -a ! -d "$workdir/.svn" ]; then
-			pushd $workdir >/dev/null
-			git pull -q
-			popd >/dev/null
+	clear;s3logo
+	printf "  s3_git CHECK:\n  -------------\n"
+	local_revision=0
+	online_revision=0
+	check_url "$s3url" || return
+
+	if [ ! -d $workdir/.git ]; then
+		s3local="$dldir/s3_github"
+
+		local_revision=$(gitrevision $s3local)
+		online_revision=$(gitrevision $s3url)
+
+		if [ ! "$local_revision" == "$online_revision" ]
+		then
+			printf "  update s3_git\n  Local revision: $local_revision\n Online revision: $online_revision\n"
+			rm -rf "$s3local"; git clone "$s3url" "$s3local" &>/dev/null; cd "$s3local"
+			printf "  updating all files ...\n\n"
+			yes | cp -rf ./s3 "$workdir/s3"
+			yes | cp -rf ./support/* "$workdir/support"
 		else
-			svn -q checkout "$s3url" "$s3local";
-			cd "$s3local";
-			echo -en "  update all files ...\n\n";
-			yes | cp -rf ./s3 "$workdir/s3";
-			yes | cp -rf ./support/* "$workdir/support";
+			printf "  is up to date\n   Online revision: $online_revision\n\n"
 		fi
 	else
-		printf "  is up to date\n  Online Revision: $online_revision\n\n"
-	fi
-	sleep 1
-}
+		logfile="$ldir/$(date +%F.%H%M%S)_update_me.log";
+		(
+		cd $workdir
+		GIT_OPT='-c color.ui=always --no-pager'
+		GIT_BRANCH="$(git branch | tail -n1 | tr -d ' *')"
+		git $GIT_OPT fetch --prune
+		ahead=$(git rev-list origin/$GIT_BRANCH..HEAD --count) #local commits made or forced pushes on remote branch
+		behind=$(git rev-list HEAD..origin/$GIT_BRANCH --count)
+		local_revision=$(git rev-list HEAD --count)
+		local_commit=$(git --no-pager log HEAD -n1 --oneline)
+		online_revision=$(git rev-list origin/$GIT_BRANCH --count)
+		online_commit=$(git --no-pager log origin/$GIT_BRANCH -n1 --oneline)
+		if [ $behind -eq 0 -a $ahead -eq 0 ]; then
+			printf "${p_l}STATUS: s3 is up to date${re_}\n Local = Online revision $local_revision: $local_commit\n\n"
+		else
+			git $GIT_OPT status
+			printf "\n${p_l}START: s3 updates pending${re_}\n  Local revision $local_revision: $local_commit\n Online revision $online_revision: $online_commit\n\n"
+			git $GIT_OPT log HEAD..origin/$GIT_BRANCH --oneline
+			sleep 1
 
-update_emu(){
-	clear;s3logo;
-	local_revision=0;
-	online_revision=0;
-	source "$configdir/urls";
-	emulocal="$dldir/emu_github";
-	echo -en "  emu_git CHECK:\n  --------------\n";
-	if [ -d "$emulocal/.git" -a ! -d "$emulocal/.svn" ]; then
-		pushd $emulocal >/dev/null
-		local_revision=$(git rev-list --count HEAD 2>/dev/null);
-		popd >/dev/null
-	elif [ -d "$emulocal" ]; then
-		rm -rf "$emulocal"
-	fi
+			if [ $ahead -gt 0 ]; then
+				printf "\n${p_l}STAGE 1: Try pull with reset (forced pushes on remote)...${re_}\n\n"
+				git reset origin/$GIT_BRANCH --hard
+			else
+				printf "\n${p_l}STAGE 1: Try simple pull (auto-merge)...${re_}\n\n"
+			fi
 
-	online_revision=$(gitrevision $emuurl)
-	if [ ! "$local_revision" == "$online_revision" ]; then
-		printf "  update emu_git to\n  Local Revision: $online_revision\n"
-		git clone -q "$emuurl" "$emulocal";
-	else
-		printf "  is up to date\n  Online Revision: $online_revision\n"
+			if ! git $GIT_OPT pull; then
+				printf "\n${p_l}STAGE 2: Reset conflicting tracked files/folders...${re_}\n\n"
+				if ! git $GIT_OPT pull |& grep '^[[:blank:]]' | xargs git checkout; then
+					printf "\n${p_l}STAGE 3: Stash conflicting tracked files/folders...${re_}\n\n"
+					git $GIT_OPT stash
+					printf "\n${p_l}STAGE 4: Remove conflicting untracked files/folders...${re_}\n\n"
+					git $GIT_OPT pull |& grep '^[[:blank:]]' | xargs rm -rf
+				fi
+				git $GIT_OPT pull
+				git $GIT_OPT stash clear
+			fi
+			printf "\n${p_l}UPDATE finished.${re_}\n\n"
+		fi
+		) |& _log "$logfile"
 	fi
-	if [ -f "$emulocal/VERSION" ]
-	then
-		printf "  EmuVersion: "
-		grep '\$Version:' "$emulocal/VERSION" |cut -d " " -f 2
-		_nl
-	fi
-	sleep 1
+	sleep 2
 }
 
 fix_me(){
 	clear
 	s3logo
-	source "$configdir/urls"
 	s3local="$dldir/s3_github"
-	emulocal="$dldir/emu_github"
 
-	if [ -d "$s3local" ]
-	then
-		rm -rf $s3local
-		update_me
-	else
-		update_me
-	fi
-
-	if [ -d "$emulocal" ]
-	then
-		rm -rf $emulocal
-		update_emu
-	else
-		update_emu
-	fi
+	[ -d "$s3local" ] && rm -rf $s3local
+	update_me
 }
