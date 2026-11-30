@@ -539,6 +539,24 @@ set_buildtype(){
 	[ "${USE_vars[USE_STATIC]}" == "USE_STATIC=1" -o "${USE_vars[STATIC_PCSC]}" == "STATIC_PCSC=1" ]			&& PCSC_LIB="PCSC_LIB=$(_find_static_lib "libpcsclite.a")"			&& ((statcount++))
 	[ "${USE_vars[USE_STATIC]}" == "USE_STATIC=1" -o "${USE_vars[STATIC_LIBDVBCSA]}" == "STATIC_LIBDVBCSA=1" ]	&& LIBDVBCSA_LIB="LIBDVBCSA_LIB=$(_find_static_lib "libdvbcsa.a")"	&& ((statcount++))
 
+	# native builds: static archives need their own dependencies, which are not
+	# part of the .a file (libusb-1.0.a -> udev, libcrypto.a -> z, zstd, ...).
+	# Ask pkg-config and link them (shared) via EXTRA_LDFLAGS (Schimmelreiter)
+	if [ "$_toolchainname" == "native" ] && command -v pkg-config >/dev/null
+	then
+		local _deps=""
+		[ -n "$LIBCRYPTO_LIB" ] && _deps+=" $(pkg-config --static --libs-only-l libcrypto 2>/dev/null)"
+		[ -n "$SSL_LIB" ]       && _deps+=" $(pkg-config --static --libs-only-l libssl 2>/dev/null)"
+		[ -n "$LIBUSB_LIB" ]    && _deps+=" $(pkg-config --static --libs-only-l libusb-1.0 2>/dev/null)"
+		[ -n "$PCSC_LIB" ]      && _deps+=" $(pkg-config --static --libs-only-l libpcsclite 2>/dev/null)"
+		_deps="$(printf '%s\n' $_deps | grep -v -x -e '-lcrypto' -e '-lssl' -e '-lusb-1.0' -e '-lpcsclite' | sort -u | tr '\n' ' ')"
+		if [ -n "${_deps// /}" ]
+		then
+			extra_ld="${extra_ld:+$extra_ld }-Wl,--no-as-needed $_deps"
+			printf "$y_l\n | STATICDEPS: $_deps"
+		fi
+	fi
+
 	if [ $statcount -ge 1 -a $statcount -lt $libcount ]
 	then
 		printf "$y_l\n | BUILDTYPE : mixed"
