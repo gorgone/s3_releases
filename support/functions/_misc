@@ -40,6 +40,15 @@ timer_start(){
 decode(){
 	eval printf $(printf "$1" | base64 -d)
 }
+_oscam_rev(){
+	# oscam-smod reports its complete revision itself (git+<count>+<sha>+svn<trunk>+emu<emu>),
+	# so don't prefix the repo type or append the commit a second time (Schimmelreiter)
+	local r="$(REVISION)"
+	case "$r" in
+		git+*) printf '%s' "$r";;
+		*) printf '%s%s%s' "${REPO}" "$r" "$($(USEGIT) && printf "@$(COMMIT)" || printf "")";;
+	esac
+}
 get_module_name(){
 	printf "${INTERNAL_MODULES[$1]}"
 }
@@ -102,9 +111,9 @@ _generate_oscam_name(){
 	echo "$trunkurl" | grep -q "ncam" && CAM="ncam-" && VARIANT=""
 	if [ "${s3cfg_vars[ADD_PROFILE_NAME]}" == "0" ] || [ $pf_name == "not_set" ]
 	then
-		oscam_name="${CAM:-oscam-}${VARIANT:+${VARIANT}-}${REPO}$(REVISION)$($(USEGIT) && printf "@$(COMMIT)" || printf "")-$_b_name$_backend$_webif$_dvbapi$_ssl$_usb$_pcsc$_dvbcsa$_stapi$_stapi5$_emu$_ipv6$_icam$_neon$2$_upx$_signed"
+		oscam_name="${CAM:-oscam-}${VARIANT:+${VARIANT}-}$(_oscam_rev)-$_b_name$_backend$_webif$_dvbapi$_ssl$_usb$_pcsc$_dvbcsa$_stapi$_stapi5$_emu$_ipv6$_icam$_neon$2$_upx$_signed"
 	else
-		oscam_name="${CAM:-oscam-}${VARIANT:+${VARIANT}-}${REPO}$(REVISION)$($(USEGIT) && printf "@$(COMMIT)" || printf "")-${pf_name%.*}";
+		oscam_name="${CAM:-oscam-}${VARIANT:+${VARIANT}-}$(_oscam_rev)-${pf_name%.*}";
 	fi
 }
 e_readers(){
