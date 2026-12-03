@@ -47,7 +47,13 @@ _patch_style(){
 }
 
 _apply_menupatch(){
-	[ -f "$ispatched" ] && quickreporestore $_toolchainname 2>/dev/null
+	# restoring the unpatched source also resets config.sh/Makefile,
+	# so the config has to be loaded again afterwards (Schimmelreiter)
+	restoreneeded=0
+	if [ -f "$ispatched" ]; then
+		restoreneeded=1
+		quickreporestore $_toolchainname 2>/dev/null
+	fi
 		cd "$pdir"
 			(if [ "$(ls -1 "$pdir"/*.patch 2>/dev/null | wc -l)" -gt "0" ]
 			then
@@ -106,6 +112,9 @@ _apply_menupatch(){
 				rm -rf "$patchlog"
 			fi;)|"$gui" "$st_" "$bt_" "$title_" "$pb_" 12 62
 				sleep 2
+	if [ $restoreneeded == 1 ]; then
+		load_config
+	fi
 }
 
 _apply_consolepatch(){

@@ -12,7 +12,8 @@ _cmd_build(){
 	cmd_name="${log_name%.log}.cmd"
 
 	source "$tccfgdir/$_toolchainname"
-	_reset_config
+	# load the saved config rather than resetting it (Schimmelreiter)
+	load_config
 	printf $WH
 	ologo >"$ldir/$log_name"
 
@@ -65,8 +66,12 @@ _cmd_build(){
 			printf "$y_l\n |  $r_l WARNING : patch upon patch"
 			printf "$y_l\n |  $r_l UNCLEAN $y_l: restore SVN $G$txt_wait"
 			quickreporestore $_toolchainname
+			_apply_consolepatch
+			# restore also reset config.sh/Makefile: load the config again
+			load_config
+		else
+			_apply_consolepatch
 		fi
-		_apply_consolepatch
 	fi
 
 # do enable and disable modules
@@ -282,13 +287,13 @@ fi
 
 		if [ "$_toolchainname" == "native" ]
 		then
-			printf "$g_n"" SAVE -------> $w_l$lsmn$g_l $txt_as$y_l oscam-${REPO}$(REVISION)$($(USEGIT) && printf "@$(COMMIT)" || printf "")-$(hostname)-list_smargo"
-			mv -f "$lsmn" "$bdir/oscam-${REPO}$(REVISION)$($(USEGIT) && printf "@$(COMMIT)" || printf "")-$(hostname)-list_smargo"
-			tartmp="oscam-${REPO}$(REVISION)$($(USEGIT) && printf "@$(COMMIT)" || printf "")-$(hostname)-list_smargo"
+			printf "$g_n"" SAVE -------> $w_l$lsmn$g_l $txt_as$y_l ${CAM:-oscam-}${VARIANT:+${VARIANT}-}$(_oscam_rev)-$(hostname)-list_smargo"
+			mv -f "$lsmn" "$bdir/${CAM:-oscam-}${VARIANT:+${VARIANT}-}$(_oscam_rev)-$(hostname)-list_smargo"
+			tartmp="${CAM:-oscam-}${VARIANT:+${VARIANT}-}$(_oscam_rev)-$(hostname)-list_smargo"
 		else
-			printf "$g_n"" SAVE -------> $w_l$lsmn$g_l $txt_as$y_l oscam-${REPO}$(REVISION)$($(USEGIT) && printf "@$(COMMIT)" || printf "")-$_toolchainname-list_smargo"
-			mv -f "$lsmn" "$bdir/oscam-${REPO}$(REVISION)$($(USEGIT) && printf "@$(COMMIT)" || printf "")-$_toolchainname-list_smargo"
-			tartmp="oscam-${REPO}$(REVISION)$($(USEGIT) && printf "@$(COMMIT)" || printf "")-$_toolchainname-list_smargo"
+			printf "$g_n"" SAVE -------> $w_l$lsmn$g_l $txt_as$y_l ${CAM:-oscam-}${VARIANT:+${VARIANT}-}$(_oscam_rev)-$_toolchainname-list_smargo"
+			mv -f "$lsmn" "$bdir/${CAM:-oscam-}${VARIANT:+${VARIANT}-}$(_oscam_rev)-$_toolchainname-list_smargo"
+			tartmp="${CAM:-oscam-}${VARIANT:+${VARIANT}-}$(_oscam_rev)-$_toolchainname-list_smargo"
 		fi
 
 	fi
