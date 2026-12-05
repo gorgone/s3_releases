@@ -568,9 +568,24 @@ LIB_PCSC_tasks+=('[ "@TYPE@" == "android-ndk" ] && FLAGS="--enable-static --disa
 LIB_PCSC_tasks+=("find . -name "configure.ac" -type f -exec sed -i "s/[0-9]\.[0-9]\.[0-9]/$LIB_PCSC_version/g" {} \;;");
 LIB_PCSC_tasks+=("find . -name "pcsc-wirecheck-main.c" -type f -exec sed -i 's/pcsc_assert_wire_constants ()/0/g' {} \;;");
 LIB_PCSC_tasks+=('if ! printf "int main(void){issetugid();return 0;}" | @CC@ -xc - -o /tmp/.issetugid_test_$$ >/dev/null 2>&1; then export CFLAGS="$CFLAGS -Dissetugid\(\)=0"; fi; rm -f /tmp/.issetugid_test_$$;');
-LIB_PCSC_tasks+=('[ -f ./bootstrap ] && ./bootstrap; ./configure --prefix=@PREFIX@ --host=@HOST@ $FLAGS --disable-polkit --disable-libsystemd --with-systemdsystemunitdir=@PREFIX@/lib/systemd/system LIBUSB_LIBS="${LIBUSB_LIBS}" LIBUSB_CFLAGS="${LIBUSB_CFLAGS}";');
-LIB_PCSC_tasks+=('make -j@CPUS@;');
-LIB_PCSC_tasks+=('make install;');
+LIB_PCSC_tasks+=('cat << EOM > cross.txt
+[binaries]
+c = '@CC@'
+ar = '@TOOLCHAIN@/bin/@HOST@-ar'
+strip = '@TOOLCHAIN@/bin/@HOST@-strip'
+pkg-config = '$PKG_CONFIG_BIN'
+[host_machine]
+system = 'linux'
+cpu_family = '@ARCH@'
+cpu = '@ARCH@'
+endian = 'little'
+[built-in options]
+c_args = ['@CFLAGS@']
+c_link_args = ['@LDFLAGS@']
+EOM
+PKG_CONFIG_LIBDIR=@PREFIX@/lib/pkgconfig meson setup build --cross-file cross.txt --prefix=@PREFIX@ --default-library=both -Dlibsystemd=false -Dlibudev=false -Dpolkit=false -Dserial=true -Dusb=true;');
+LIB_PCSC_tasks+=('ninja -C build -j@CPUS@;');
+LIB_PCSC_tasks+=('ninja -C build install;');
 LIB_PCSC_tasks+=('[ "@TYPE@" == "android-ndk" ] && find "@PREFIX@/lib/" -maxdepth 1 -name "libpcsc*" -execdir ln -frs "@PREFIX@/lib/{}" "@PREFIX@/lib/@HOST@/@API@/{}" \;;');
 LIB_PCSC_tasks+=('@VALIDATE@ "PCSC";');
 LIB_PCSC_tasks+=('[ "@TYPE@" == "android-ndk" ] && zip -j "$bdir/@HOST@@API@-pcscd.zip" -xi "@PREFIX@/sbin/pcscd";');
