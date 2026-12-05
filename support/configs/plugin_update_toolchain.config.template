@@ -645,9 +645,24 @@ LIB_CCID_tasks+=('[ "@TYPE@" == "android-ndk" ] && export ANDROID_NDK="@TOOLCHAI
 LIB_CCID_tasks+=('[ "@TYPE@" == "android-ndk" ] && export LDFLAGS="-Wl,--exclude-libs=libclang_rt.builtins-arm-android.a";'); # https://android.googlesource.com/platform/bionic.git/+/master/libdl/Android.bp#62
 LIB_CCID_tasks+=('[ "@TYPE@" == "android-ndk" ] && LIBUSB_LIBS="-L@PREFIX@/lib/@HOST@/@API@ -lusb-1.0";');
 LIB_CCID_tasks+=('FLAGS="--enable-static";');
-LIB_CCID_tasks+=('[ -f ./bootstrap ] && ./bootstrap; ./configure --prefix=@PREFIX@ --host=@HOST@ $FLAGS --enable-twinserial --enable-usbdropdir="$(PKG_CONFIG_LIBDIR=@PREFIX@/lib/pkgconfig $PKG_CONFIG_BIN libpcsclite --variable=usbdropdir)" --enable-serialconfdir="$(PKG_CONFIG_LIBDIR=@PREFIX@/lib/pkgconfig $PKG_CONFIG_BIN libpcsclite --variable=serialconfdir)" PCSC_LIBS="${PCSC_LIBS}" PCSC_CFLAGS="${PCSC_CFLAGS}" LIBUSB_LIBS="${LIBUSB_LIBS}" LIBUSB_CFLAGS="${LIBUSB_CFLAGS}";');
-LIB_CCID_tasks+=('make -j@CPUS@;');
-LIB_CCID_tasks+=('make install;');
+LIB_CCID_tasks+=('cat << EOM > cross.txt
+[binaries]
+c = '@CC@'
+ar = '@TOOLCHAIN@/bin/@HOST@-ar'
+strip = '@TOOLCHAIN@/bin/@HOST@-strip'
+pkg-config = '$PKG_CONFIG_BIN'
+[host_machine]
+system = 'linux'
+cpu_family = '@ARCH@'
+cpu = '@ARCH@'
+endian = 'little'
+[built-in options]
+c_args = ['@CFLAGS@']
+c_link_args = ['@LDFLAGS@']
+EOM
+PKG_CONFIG_LIBDIR=@PREFIX@/lib/pkgconfig meson setup build --cross-file cross.txt --prefix=@PREFIX@ -Dserial=true;');
+LIB_CCID_tasks+=('ninja -C build -j@CPUS@;');
+LIB_CCID_tasks+=('ninja -C build install;');
 LIB_CCID_tasks+=('[ $? -eq 0 ] && mkdir -p "@PREFIX@/lib/pkgconfig" && echo -e "prefix=@PREFIX@\nexec_prefix=\${prefix}\nlibdir=\${exec_prefix}/lib\nincludedir=\${prefix}/include/PCSC\nusbdropdir=@PREFIX@/lib/pcsc/drivers\nserialconfdir=@PREFIX@/etc/reader.conf.d\n\nName: CCID IFD Handler\nDescription: Generic USB CCID (Chip/Smart Card Interface Devices) and ICCD (Integrated Circuit(s) Card Devices) driver\nVersion: $LIB_CCID_version\nRequires: libusb libpcsclite" > "@PREFIX@/lib/pkgconfig/libccid.pc";');
 LIB_CCID_tasks+=('[ "@TYPE@" == "android-ndk" ] && zip -j "$bdir/@HOST@@API@-libccid.zip" -xi "@PREFIX@/lib/pcsc/drivers/ifd-ccid.bundle/Contents/Linux/libccid.so";');
 LIB_CCID_tasks+=('[ "@TYPE@" == "android-ndk" ] && zip -j "$bdir/@HOST@@API@-libccidtwin.zip" -xi "@PREFIX@/lib/pcsc/drivers/serial/libccidtwin.so";');
