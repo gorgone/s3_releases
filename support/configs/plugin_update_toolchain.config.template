@@ -112,7 +112,7 @@ SSL_401_name="OpenSSL";
 SSL_401_tag="openssl-4.0.1";
 SSL_401_version="4.0.1";
 SSL_401_check="openssl.pc 4.0";
-SSL_401_url="https://github.com";
+SSL_401_url="https://github.com/openssl/openssl/archive/refs/tags/openssl-4.0.1.tar.gz";
 SSL_401_tasks=('export TOOLCHAIN=@TOOLCHAIN@;');
 SSL_401_tasks+=('export PATH="$TOOLCHAIN/bin:$PATH";');
 SSL_401_tasks+=('[ -n "@CFLAGS@" ] && export CFLAGS="@CFLAGS@";');
