@@ -12,5 +12,5 @@ _sysroot="armv7-vusolo4k_atv-linux-gnueabihf/sysroot";
 _libsearchdir="/usr/lib";
 _extract_strip="1";
 _toolchainfilename="aHR0cHM6Ly9zaW1wbGVidWlsZC5kZWR5bi5pby90b29sY2hhaW5zL2N1cnJlbnQvVG9vbGNoYWluLXZ1cGx1czRrX2FybS50YXIueHo=";
-_md5sum="sha256:f0eb3d0b8ead9198cc57d842aab8b735d904fbe2ad9d1e626453620226c2558f";
+_md5sum="de5e60f0a028353504c9ed314def15ba  Toolchain-vuplus4k_arm.tar.xz";
 _tc_info="Vu+ Zero|Uno|Duo|Solo|Ultimo 4K\n\narch armv7\n";

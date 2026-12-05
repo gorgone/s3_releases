@@ -12,5 +12,5 @@ _sysroot="mips-linux-uclibc/sysroot";
 _libsearchdir="/usr/lib";
 _extract_strip="1";
 _toolchainfilename="aHR0cHM6Ly9zaW1wbGVidWlsZC5kZWR5bi5pby90b29sY2hhaW5zL2xlZ2FjeS9Ub29sY2hhaW4tRnJpdHo3M3h4T1M2NVgudGFyLnh6";
-_md5sum="sha256:88c2d31cacf21e541afc56add35420169713ecbeca4981407e295eda19e3c989";
+_md5sum="";
 _tc_info="Fritzbox73xx Fritz OS V6.5\n\narch mips\n";

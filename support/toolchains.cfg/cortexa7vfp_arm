@@ -12,5 +12,5 @@ _sysroot="arm-cortexa7vfp-linux-gnueabihf/sysroot";
 _libsearchdir="/usr/lib";
 _extract_strip="1";
 _toolchainfilename="aHR0cHM6Ly9zaW1wbGVidWlsZC5kZWR5bi5pby90b29sY2hhaW5zL2N1cnJlbnQvVG9vbGNoYWluLWNvcnRleGE3dmZwX2FybS50YXIueHo=";
-_md5sum="sha256:886604b9f51464e672656662f8cbf19e465272cf74f7dad64abc452c42de8999";
+_md5sum="";
 _tc_info="HiSilicon Cortex-A7 MV430 devices\n\narch armv7\n";

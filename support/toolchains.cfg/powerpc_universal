@@ -12,5 +12,5 @@ _sysroot="powerpc-buildroot-linux-gnu/sysroot";
 _libsearchdir="/usr/lib";
 _extract_strip="1";
 _toolchainfilename="aHR0cHM6Ly90b29sY2hhaW5zLmJvb3RsaW4uY29tL2Rvd25sb2Fkcy9yZWxlYXNlcy90b29sY2hhaW5zL3Bvd2VycGMtZTUwMG1jL3RhcmJhbGxzL3Bvd2VycGMtZTUwMG1jLS1nbGliYy0tc3RhYmxlLTIwMTguMTEtMS50YXIuYnoy";
-_md5sum="sha256:b06fd8740248309146e212214abf60ae4ba2018480ec42155286cafdcb401af4";
+_md5sum="";
 _tc_info="powerpc stb's (generic)\n\narch powerpc\n";

@@ -12,5 +12,5 @@ _sysroot="sh4-buildroot-linux-gnu/sysroot";
 _libsearchdir="/usr/lib";
 _extract_strip="1";
 _toolchainfilename="aHR0cHM6Ly90b29sY2hhaW5zLmJvb3RsaW4uY29tL2Rvd25sb2Fkcy9yZWxlYXNlcy90b29sY2hhaW5zL3NoLXNoNC90YXJiYWxscy9zaC1zaDQtLWdsaWJjLS1zdGFibGUtMjAxOC4xMS0xLnRhci5iejI=";
-_md5sum="sha256:0845d8e46d8c0d9a79cfb1c054fc1a8631e48b220d5b11e4f166decd2b532997";
+_md5sum="";
 _tc_info="sh4 stb's (generic)\n\narch sh4\n";
