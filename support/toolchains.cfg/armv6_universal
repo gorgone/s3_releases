@@ -1,0 +1,16 @@
+_toolchainname="armv6_universal";
+default_use="USE_LIBCRYPTO";
+extra_use="";
+extra_cc="";
+extra_ld="";
+extra_c="";
+_description="armv6 stb's (generic)";
+_oscamconfdir_default="/etc/tuxbox/config";
+_oscamconfdir_custom="";
+_compiler="arm-buildroot-linux-gnueabihf-";
+_sysroot="arm-buildroot-linux-gnueabihf/sysroot";
+_libsearchdir="/usr/lib";
+_extract_strip="1";
+_toolchainfilename="aHR0cHM6Ly90b29sY2hhaW5zLmJvb3RsaW4uY29tL2Rvd25sb2Fkcy9yZWxlYXNlcy90b29sY2hhaW5zL2FybXY2LWVhYmloZi90YXJiYWxscy9hcm12Ni1lYWJpaGYtLWdsaWJjLS1zdGFibGUtMjAxOC4xMS0xLnRhci5iejI=";
+_md5sum="a43fb4c8a5c4cc1bd31022d113be6c0a  armv6-eabihf--glibc--stable-2018.11-1.tar.bz2";
+_tc_info="armv6 stb's (generic)\n\narch armv6\n";

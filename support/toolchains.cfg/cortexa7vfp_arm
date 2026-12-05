@@ -1,0 +1,16 @@
+_toolchainname="cortexa7vfp_arm";
+default_use="USE_LIBCRYPTO";
+extra_use="";
+extra_cc="";
+extra_ld="";
+extra_c="-mfpu=vfp";
+_description="HiSilicon Cortex-A7 MV430 devices";
+_oscamconfdir_default="/etc/tuxbox/config";
+_oscamconfdir_custom="";
+_compiler="arm-cortexa7vfp-linux-gnueabihf-";
+_sysroot="arm-cortexa7vfp-linux-gnueabihf/sysroot";
+_libsearchdir="/usr/lib";
+_extract_strip="1";
+_toolchainfilename="aHR0cHM6Ly9zaW1wbGVidWlsZC5kZWR5bi5pby90b29sY2hhaW5zL2N1cnJlbnQvVG9vbGNoYWluLWNvcnRleGE3dmZwX2FybS50YXIueHo=";
+_md5sum="8ecabfc3c6b4f8f439347c3e4e5ffcbb  Toolchain-cortexa7vfp_arm.tar.xz";
+_tc_info="HiSilicon Cortex-A7 MV430 devices\n\narch armv7\n";

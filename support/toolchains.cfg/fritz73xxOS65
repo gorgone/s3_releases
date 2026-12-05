@@ -1,0 +1,16 @@
+_toolchainname="fritz73xxOS65";
+default_use="USE_LIBCRYPTO";
+extra_use="";
+extra_cc="";
+extra_ld="";
+extra_c="";
+_description="Fritzbox73xx Fritz OS V6.5";
+_oscamconfdir_default="/etc/tuxbox/config";
+_oscamconfdir_custom="";
+_compiler="mips-linux-uclibc-";
+_sysroot="mips-linux-uclibc/sysroot";
+_libsearchdir="/usr/lib";
+_extract_strip="1";
+_toolchainfilename="aHR0cHM6Ly9zaW1wbGVidWlsZC5kZWR5bi5pby90b29sY2hhaW5zL2xlZ2FjeS9Ub29sY2hhaW4tRnJpdHo3M3h4T1M2NVgudGFyLnh6";
+_md5sum="47468540657e0ed2c896695529aeb739  Toolchain-Fritz73xxOS65X.tar.xz";
+_tc_info="Fritzbox73xx Fritz OS V6.5\n\narch mips\n";
