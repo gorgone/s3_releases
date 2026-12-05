@@ -100,35 +100,34 @@ OESDK_SETUP_tasks=('git clone --progress -b "$OESDK_REPO_BRANCH" "$OESDK_REPO_UR
 OESDK_SETUP_tasks+=('cd "@OESDKSOURCE@" && make update 2>&1;');
 
 # Library build settings
-LIBS=(SSL_360 SSL_350 SSL_340 SSL_330 SSL_320 SSL_310 SSL_300 SSL_111 SSL_110 SSL_102 SSL_102B SSL_100 SSL_098 LIB_CURL LIB_USB LIB_USBB LIB_USB0 LIB_PCSC LIB_PCSCB LIB_CCID LIB_CCIDB LIB_DVBCSA LIB_DVBC64 LIB_DVBC32 LIB_ZLIB); # List of ordered libraries. Only libraries in this list are available
+LIBS=(SSL_401 SSL_360 SSL_350 SSL_340 SSL_330 SSL_320 SSL_310 SSL_300 SSL_111 SSL_110 SSL_102 SSL_102B SSL_100 SSL_098 LIB_CURL LIB_USB LIB_USBB LIB_USB0 LIB_PCSC LIB_PCSCB LIB_CCID LIB_CCIDB LIB_DVBCSA LIB_DVBC64 LIB_DVBC32 LIB_ZLIB); # List of ordered libraries. Only libraries in this list are available
 LIBS_LIST_BETA="0"; # In(Ex)clude libraries defined as beta
 LIBS_AUTO_INTEGRATE="1"; # Automatically reintegrate libraries when rebuilding toolchains
 PKG_CONFIG_BIN="$(which pkg-config)"; #Make sure use host's pkg-config binary instead of cross toolchain's one
 
 # OpenSSL 4.0.1
-SSL_401= 1 ;
-SSL_401_beta= 0 ;
-SSL_401_name= "OpenSSL" ;
-SSL_401_tag= "openssl-4.0.1" ;
-SSL_401_version= "4.0.1" ;
-SSL_401_check= "openssl.pc 4.0" ;
-SSL_401_url= $(curl --silent --fail $CURL_GITHUB_TOKEN https://github.com | jq -r '.assets[]? | select(.name? | test("tar\\.(gz|xz)$")?) | .browser_download_url?' | head -1) ;
-SSL_401_url= "${SSL_401_url:-https://github.com{SSL_401_tag}.tar.gz}" ;
-SSL_401_tasks=( "export TOOLCHAIN=@TOOLCHAIN@;" );
-SSL_401_tasks+=( "export PATH=\"$TOOLCHAIN/bin:$PATH\";" );
-SSL_401_tasks+=( "[ -n \"@CFLAGS@\" ] && export CFLAGS=\"@CFLAGS@\";" );
-SSL_401_tasks+=( "export LDFLAGS=\"@LDFLAGS@\";" );
-SSL_401_tasks+=( "[ \"@TYPE@\" == \"android-ndk\" ] && export CC=gcc || export CC=@CC@;" );
-SSL_401_tasks+=( "[ \"@TYPE@\" == \"android-ndk\" ] && export RANLIB=ranlib || export RANLIB=@RANLIB@;" );
-SSL_401_tasks+=( "[ \"@TYPE@\" == \"android-ndk\" ] && export ANDROID_NDK=\"@TOOLCHAIN@\";" );
-SSL_401_tasks+=( "FLAGS=\"linux-generic32 shared no-tests no-threads\";" );
-SSL_401_tasks+=( "[[ \"@CC@\" =~ uclibc|musl ]] && FLAGS+=\" -DOPENSSL_NO_ASYNC\";" );
-SSL_401_tasks+=( "[ \"@TYPE@\" == \"android-ndk\" ] && FLAGS=\"@SSL_TARGET@ --api=4.0 -D__ANDROID_API__=@API@\";" );
-SSL_401_tasks+=( "./Configure --prefix=@PREFIX@ $FLAGS;" );
-SSL_401_tasks+=( "make -j@CPUS@;" );
-SSL_401_tasks+=( "make install_sw;" );
-SSL_401_tasks+=( "[ \"@TYPE@\" == \"android-ndk\" ] && find @PREFIX@/lib/ -maxdepth 1 \( -name 'libcrypto.*' -o -name 'libssl.*' \) -execdir ln -frs @PREFIX@/lib/{} @PREFIX@/lib/@HOST@/@API@/{} \; || true;" );
-SSL_401_tasks+=( "mkdir ${SSL_401_name}-${SSL_401_version} && find @PREFIX@ -maxdepth 2 \( -name 'libcrypto.so.4' -o -name 'libssl.so.4' \) -exec cp -f {} ${SSL_401_name}-${SSL_401_version} \; && zip -9yr $bdir/${TOOLCHAIN##*/}-libs.zip ${SSL_401_name}-${SSL_401_version};" );
+SSL_401="1";
+SSL_401_beta="0";
+SSL_401_name="OpenSSL";
+SSL_401_tag="openssl-4.0.1";
+SSL_401_version="4.0.1";
+SSL_401_check="openssl.pc 4.0";
+SSL_401_url="https://github.com";
+SSL_401_tasks=('export TOOLCHAIN=@TOOLCHAIN@;');
+SSL_401_tasks+=('export PATH="$TOOLCHAIN/bin:$PATH";');
+SSL_401_tasks+=('[ -n "@CFLAGS@" ] && export CFLAGS="@CFLAGS@";');
+SSL_401_tasks+=('export LDFLAGS="@LDFLAGS@";');
+SSL_401_tasks+=('[ "@TYPE@" == "android-ndk" ] && export CC=gcc || export CC=@CC@;');
+SSL_401_tasks+=('[ "@TYPE@" == "android-ndk" ] && export RANLIB=ranlib || export RANLIB=@RANLIB@;');
+SSL_401_tasks+=('[ "@TYPE@" == "android-ndk" ] && export ANDROID_NDK="@TOOLCHAIN@";');
+SSL_401_tasks+=('FLAGS="linux-generic32 shared no-tests no-threads";');
+SSL_401_tasks+=('[[ "@CC@" =~ "uclibc"|"musl" ]] && FLAGS+=" -DOPENSSL_NO_ASYNC";');
+SSL_401_tasks+=('[ "@TYPE@" == "android-ndk" ] && FLAGS="@SSL_TARGET@ --api=4.0 -D__ANDROID_API__=@API@";');
+SSL_401_tasks+=('./Configure --prefix=@PREFIX@ $FLAGS;');
+SSL_401_tasks+=('make -j@CPUS@;');
+SSL_401_tasks+=('make install_sw;');
+SSL_401_tasks+=('[ "@TYPE@" == "android-ndk" ] && find "@PREFIX@/lib/" -maxdepth 1 \( -name "libcrypto.*" -o -name "libssl.*" \) -execdir ln -frs "@PREFIX@/lib/{}" "@PREFIX@/lib/@HOST@/@API@/{}" \; || true;');
+SSL_401_tasks+=('mkdir "${SSL_401_name}-${SSL_401_version}" && find "@PREFIX@" -maxdepth 2 \( -name "libcrypto.so.4" -o -name "libssl.so.4" \) -exec cp -f "{}" "${SSL_401_name}-${SSL_401_version}" \; && zip -9yr "$bdir/${TOOLCHAIN##*/}-libs.zip" "${SSL_401_name}-${SSL_401_version}";');
 
 # OpenSSL 3.6.x
 SSL_360="1";
