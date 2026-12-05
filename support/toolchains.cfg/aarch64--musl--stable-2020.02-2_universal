@@ -12,5 +12,5 @@ _sysroot="aarch64-buildroot-linux-musl/sysroot";
 _libsearchdir="/usr/lib";
 _extract_strip="1";
 _toolchainfilename="aHR0cHM6Ly90b29sY2hhaW5zLmJvb3RsaW4uY29tL2Rvd25sb2Fkcy9yZWxlYXNlcy90b29sY2hhaW5zL2FhcmNoNjQvdGFyYmFsbHMvYWFyY2g2NC0tbXVzbC0tc3RhYmxlLTIwMjAuMDItMi50YXIuYnoy";
-_md5sum="";
+_md5sum="eafc1a910968db6e465cf5db59247b59  aarch64--musl--stable-2020.02-2.tar.bz2";
 _tc_info="aarch64 devices (generic)\n\narch aarch64\n";
