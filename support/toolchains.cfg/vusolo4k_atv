@@ -1,0 +1,16 @@
+_toolchainname="vusolo4k_atv";
+default_use="USE_LIBCRYPTO";
+extra_use="";
+extra_cc="";
+extra_ld="";
+extra_c="";
+_description="Vu+ Zero|Uno|Duo|Solo|Ultimo 4K";
+_oscamconfdir_default="/etc/tuxbox/config";
+_oscamconfdir_custom="";
+_compiler="armv7-vusolo4k_atv-linux-gnueabihf-";
+_sysroot="armv7-vusolo4k_atv-linux-gnueabihf/sysroot";
+_libsearchdir="/usr/lib";
+_extract_strip="1";
+_toolchainfilename="aHR0cHM6Ly9zaW1wbGVidWlsZC5kZWR5bi5pby90b29sY2hhaW5zL2N1cnJlbnQvVG9vbGNoYWluLXZ1cGx1czRrX2FybS50YXIueHo=";
+_md5sum="sha256:f0eb3d0b8ead9198cc57d842aab8b735d904fbe2ad9d1e626453620226c2558f";
+_tc_info="Vu+ Zero|Uno|Duo|Solo|Ultimo 4K\n\narch armv7\n";

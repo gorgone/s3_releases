@@ -1,0 +1,16 @@
+_toolchainname="armv5-eabi--musl--stable-2020.02-2_universal";
+default_use="USE_LIBCRYPTO";
+extra_use="";
+extra_cc="";
+extra_ld="";
+extra_c="";
+_description="armv5-eabi devices (generic)";
+_oscamconfdir_default="/etc/tuxbox/config";
+_oscamconfdir_custom="";
+_compiler="arm-buildroot-linux-musleabi-";
+_sysroot="arm-buildroot-linux-musleabi/sysroot";
+_libsearchdir="/usr/lib";
+_extract_strip="1";
+_toolchainfilename="aHR0cHM6Ly90b29sY2hhaW5zLmJvb3RsaW4uY29tL2Rvd25sb2Fkcy9yZWxlYXNlcy90b29sY2hhaW5zL2FybXY1LWVhYmkvdGFyYmFsbHMvYXJtdjUtZWFiaS0tbXVzbC0tc3RhYmxlLTIwMjAuMDItMi50YXIuYnoy";
+_md5sum="sha256:4734ebcde0fa185132f0fa6aebe104a05ed78b28ba97290504e9f599c948ba1c";
+_tc_info="armv5-eabi devices (generic)\n\narch armv5\n";
